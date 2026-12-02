@@ -30,17 +30,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ev2rinconsur.ui.components.AppTopBar
 import com.example.ev2rinconsur.ui.components.SelectorDesplegable
+import com.example.ev2rinconsur.ui.components.TarjetaFeriados
 import com.example.ev2rinconsur.ui.theme.AccentGreen
 import com.example.ev2rinconsur.ui.theme.BackgroundLight
 import com.example.ev2rinconsur.ui.theme.PrimaryBlue
 import com.example.ev2rinconsur.ui.theme.TextMuted
 import com.example.ev2rinconsur.ui.viewmodel.AuthViewModel
 import com.example.ev2rinconsur.ui.viewmodel.ConteoViewModel
+import com.example.ev2rinconsur.ui.viewmodel.FeriadosViewModel
 
 @Composable
 fun HomeScreen(
     authViewModel: AuthViewModel,
     conteoViewModel: ConteoViewModel,
+    feriadosViewModel: FeriadosViewModel,
     onGoProfile: () -> Unit,
     onGoCrud: () -> Unit,
     onGoTotals: () -> Unit,
@@ -49,6 +52,7 @@ fun HomeScreen(
     val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
     val uiState by conteoViewModel.uiState.collectAsStateWithLifecycle()
     val registros by conteoViewModel.registros.collectAsStateWithLifecycle()
+    val feriadosState by feriadosViewModel.uiState.collectAsStateWithLifecycle()
 
     val fechaHoy = conteoViewModel.obtenerFechaHoy()
     val registrosHoy = registros.filter {
@@ -245,6 +249,11 @@ fun HomeScreen(
             ) {
                 Text("Ver Historial de Turnos Anteriores")
             }
+
+            TarjetaFeriados(
+                uiState = feriadosState,
+                onReintentar = feriadosViewModel::cargar
+            )
         }
     }
 }
