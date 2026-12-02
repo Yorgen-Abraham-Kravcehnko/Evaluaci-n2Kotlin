@@ -16,3 +16,7 @@ local.properties
 
 /.idea/
 /.kotlin/
+
+# Espacio de trabajo local de Postman
+.postman/
+postman/
