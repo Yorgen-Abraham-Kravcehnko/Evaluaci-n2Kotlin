@@ -33,7 +33,9 @@ data class ConteoUiState(
     val nuevosPendientes: List<RegistroAccesoEntity> = emptyList(),
     val editadosPendientes: Map<Long, RegistroAccesoEntity> = emptyMap(),
     val eliminadosPendientes: Set<Long> = emptySet(),
-    val idsCerradosEnTurno: Set<Long> = emptySet()
+    val idsCerradosEnTurno: Set<Long> = emptySet(),
+    val sincronizando: Boolean = false,
+    val errorServidor: String? = null
 ) {
     val hayCambiosSinGuardar: Boolean
         get() = nuevosPendientes.isNotEmpty() ||
@@ -47,12 +49,6 @@ class ConteoViewModel(
 
     private var tempIdCounter = -1L
 
-    init {
-        viewModelScope.launch {
-            repo.ensureSeedRegistros()
-        }
-    }
-
     val registros: StateFlow<List<RegistroAccesoEntity>> =
         repo.registros.stateIn(
             scope = viewModelScope,
@@ -62,6 +58,31 @@ class ConteoViewModel(
 
     private val _uiState = MutableStateFlow(ConteoUiState())
     val uiState: StateFlow<ConteoUiState> = _uiState.asStateFlow()
+
+    // Va después de _uiState: Kotlin inicializa la clase de arriba hacia abajo,
+    // y sincronizar() necesita _uiState ya creado.
+    init {
+        sincronizar()
+    }
+
+    /** Trae los visitantes del backend. Si no hay conexión, se sigue mostrando la copia local. */
+    fun sincronizar() {
+        if (_uiState.value.sincronizando) return
+        _uiState.update { it.copy(sincronizando = true) }
+        viewModelScope.launch {
+            val resultado = runCatching { repo.sincronizar() }
+            _uiState.update {
+                it.copy(
+                    sincronizando = false,
+                    errorServidor = resultado.exceptionOrNull()?.let { MENSAJE_SIN_SERVIDOR }
+                )
+            }
+        }
+    }
+
+    fun cerrarErrorServidor() {
+        _uiState.update { it.copy(errorServidor = null) }
+    }
 
     val accesosDisponibles = listOf(
         "Acceso 1 (Puerta Norte Mall)",
@@ -164,6 +185,11 @@ class ConteoViewModel(
         }
     }
 
+    /**
+     * Envía los cambios pendientes al backend, uno por uno.
+     * Cada cambio se quita de los pendientes apenas el servidor lo confirma:
+     * si la conexión se corta a mitad, un reintento no duplica lo que ya se guardó.
+     */
     private suspend fun guardarPendientesEnBd(s: ConteoUiState): Set<Long> {
         val actualesEnBd = registros.value
         val nuevosIds = mutableSetOf<Long>()
@@ -172,12 +198,14 @@ class ConteoViewModel(
             actualesEnBd.find { it.id == idBorrar }?.let { entidad ->
                 repo.eliminar(entidad)
             }
+            _uiState.update { it.copy(eliminadosPendientes = it.eliminadosPendientes - idBorrar) }
         }
 
         s.editadosPendientes.forEach { (id, entidadEditada) ->
             if (id > 0 && id !in s.eliminadosPendientes) {
                 repo.actualizar(entidadEditada)
             }
+            _uiState.update { it.copy(editadosPendientes = it.editadosPendientes - id) }
         }
 
         s.nuevosPendientes.reversed().forEach { nuevo ->
@@ -191,6 +219,9 @@ class ConteoViewModel(
                 hora = nuevo.hora
             )
             nuevosIds.add(idInsertado)
+            _uiState.update { estado ->
+                estado.copy(nuevosPendientes = estado.nuevosPendientes.filterNot { it.id == nuevo.id })
+            }
         }
 
         return nuevosIds
@@ -201,13 +232,9 @@ class ConteoViewModel(
         if (!s.hayCambiosSinGuardar) return
 
         viewModelScope.launch {
-            guardarPendientesEnBd(s)
+            val resultado = runCatching { guardarPendientesEnBd(s) }
             _uiState.update {
-                it.copy(
-                    nuevosPendientes = emptyList(),
-                    editadosPendientes = emptyMap(),
-                    eliminadosPendientes = emptySet()
-                )
+                it.copy(errorServidor = resultado.exceptionOrNull()?.let { MENSAJE_NO_GUARDADO })
             }
         }
     }
@@ -297,7 +324,15 @@ class ConteoViewModel(
 
         viewModelScope.launch {
             val actualesEnBd = registros.value
-            val nuevosIdsInsertados = guardarPendientesEnBd(s)
+            val nuevosIdsInsertados = try {
+                guardarPendientesEnBd(s)
+            } catch (e: Exception) {
+                // Sin servidor el turno no se cierra: los cambios quedan pendientes para reintentar.
+                _uiState.update {
+                    it.copy(mostrarResumenFinal = false, errorServidor = MENSAJE_NO_GUARDADO)
+                }
+                return@launch
+            }
 
             val idsActivosDeHoy = actualesEnBd
                 .filter {
@@ -323,5 +358,12 @@ class ConteoViewModel(
 
             onFinished()
         }
+    }
+
+    companion object {
+        const val MENSAJE_SIN_SERVIDOR =
+            "Sin conexión con el servidor. Se muestran los últimos datos sincronizados."
+        const val MENSAJE_NO_GUARDADO =
+            "No se pudo guardar en el servidor. Tus cambios siguen pendientes; revisa la conexión y reintenta."
     }
 }

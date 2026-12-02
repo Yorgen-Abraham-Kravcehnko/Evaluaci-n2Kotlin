@@ -106,6 +106,18 @@ fun ConteoCrudScreen(
                     .padding(innerPadding)
                     .padding(12.dp)
             ) {
+                state.errorServidor?.let { mensaje ->
+                    AvisoServidor(
+                        mensaje = mensaje,
+                        hayPendientes = state.hayCambiosSinGuardar,
+                        onReintentar = {
+                            if (state.hayCambiosSinGuardar) vm.guardarCambiosSesion() else vm.sincronizar()
+                        },
+                        onCerrar = vm::cerrarErrorServidor
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier
@@ -569,6 +581,33 @@ private fun RegistroItemCard(
                 }
                 TextButton(onClick = onDelete) {
                     Text("Borrar", color = DangerRed)
+                }
+            }
+        }
+    }
+}
+
+/** Aviso de error de conexión con el backend (IE 3.1.3): no oculta el problema ni pierde cambios. */
+@Composable
+private fun AvisoServidor(
+    mensaje: String,
+    hayPendientes: Boolean,
+    onReintentar: () -> Unit,
+    onCerrar: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = DangerRed.copy(alpha = 0.12f))
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(mensaje, color = DangerRed, fontWeight = FontWeight.SemiBold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onCerrar) { Text("Cerrar") }
+                TextButton(onClick = onReintentar) {
+                    Text(if (hayPendientes) "Reintentar guardado" else "Reintentar")
                 }
             }
         }

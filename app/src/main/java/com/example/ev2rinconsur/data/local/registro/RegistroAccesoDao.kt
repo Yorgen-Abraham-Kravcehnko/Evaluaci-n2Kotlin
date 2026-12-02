@@ -25,4 +25,10 @@ interface RegistroAccesoDao {
 
     @Query("SELECT COUNT(*) FROM registros_acceso")
     suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(registros: List<RegistroAccesoEntity>)
+
+    @Query("DELETE FROM registros_acceso")
+    suspend fun deleteAll()
 }

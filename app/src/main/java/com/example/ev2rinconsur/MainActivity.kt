@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.ev2rinconsur.data.datastore.SessionManager
 import com.example.ev2rinconsur.data.local.database.AppDatabase
+import com.example.ev2rinconsur.data.remote.visitantes.BackendClient
 import com.example.ev2rinconsur.data.repository.RegistroRepository
 import com.example.ev2rinconsur.data.repository.UserRepository
 import com.example.ev2rinconsur.navigation.AppNavigation
@@ -28,7 +29,7 @@ class MainActivity : ComponentActivity() {
 
         val db = AppDatabase.getInstance(applicationContext)
         val userRepository = UserRepository(db.userDao())
-        val registroRepository = RegistroRepository(db.registroAccesoDao())
+        val registroRepository = RegistroRepository(db.registroAccesoDao(), BackendClient.api)
         val sessionManager = SessionManager(applicationContext)
         val vibrador = Vibrador(applicationContext)
 
