@@ -86,15 +86,26 @@ kover {
         filters {
             excludes {
                 classes(
+                    // Interfaz Compose: se prueba con tests instrumentados en /androidTest/
                     "*.MainActivity*",
                     "*.ui.screen.*",
                     "*.ui.components.*",
                     "*.ui.theme.*",
                     "*.navigation.*",
                     "*ComposableSingletons*",
+                    // Código generado por Room y Gradle
                     "*_Impl*",
                     "*.BuildConfig",
-                    "*Factory"
+                    // Fábricas de ViewModel: solo llaman al constructor
+                    "*Factory",
+                    // Configuración de Room y datos semilla: sin decisiones que probar
+                    "*.data.local.database.AppDatabase*",
+                    // Envoltorios de Android que necesitan un Context real (DataStore, vibración, archivos)
+                    "*.data.datastore.*",
+                    "*.util.*",
+                    // Construcción de clientes Retrofit: solo fijan URL y timeouts
+                    "*.data.remote.feriados.FeriadosClient*",
+                    "*.data.remote.visitantes.BackendClient*"
                 )
                 annotatedBy("androidx.compose.runtime.Composable")
             }
