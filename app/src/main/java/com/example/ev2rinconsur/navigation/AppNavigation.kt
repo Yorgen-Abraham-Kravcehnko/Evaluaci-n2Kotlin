@@ -13,6 +13,7 @@ import com.example.ev2rinconsur.ui.screen.RegisterScreenVm
 import com.example.ev2rinconsur.ui.screen.TotalesScreen
 import com.example.ev2rinconsur.ui.viewmodel.AuthViewModel
 import com.example.ev2rinconsur.ui.viewmodel.ConteoViewModel
+import com.example.ev2rinconsur.ui.viewmodel.FeriadosViewModel
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +30,7 @@ fun AppNavigation(
     navController: NavHostController,
     authViewModel: AuthViewModel,
     conteoViewModel: ConteoViewModel,
+    feriadosViewModel: FeriadosViewModel,
     vibrador: Vibrador
 ) {
     val session by authViewModel.session.collectAsStateWithLifecycle()
@@ -85,6 +87,7 @@ fun AppNavigation(
             HomeScreen(
                 authViewModel = authViewModel,
                 conteoViewModel = conteoViewModel,
+                feriadosViewModel = feriadosViewModel,
                 onGoProfile = {
                     navController.navigate(Route.Profile.path) {
                         launchSingleTop = true
