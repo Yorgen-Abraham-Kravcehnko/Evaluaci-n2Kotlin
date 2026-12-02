@@ -1,13 +1,13 @@
 # Tienda Departamental Rincón Sur – Control de Flujo y Accesos (DSY1105)
 
-Aplicación móvil nativa en **Kotlin** y **Jetpack Compose (Material 3)** integrada con un microservicio propio en **Spring Boot** y consumo de una **API externa**, desarrollada para la **Evaluación Parcial 4 / EFT** de *Desarrollo de Aplicaciones Móviles (DSY1105)*.
+Aplicación móvil nativa en **Kotlin** y **Jetpack Compose (Material 3)** integrada con un microservicio propio en **Spring Boot** y consumo de una **API externa**, desarrollada para la **Evaluación Final Transversal (EFT)** de *Desarrollo de Aplicaciones Móviles (DSY1105)*.
 
 ## 1. Descripción del caso
 La Tienda Departamental Rincón Sur cuenta con 4 accesos peatonales y necesita registrar el flujo diario de visitantes, diferenciando qué proporción **compra** y qué proporción solo **transita**, segmentando por sexo estimado y rango etario. El sistema combina respaldo local (**Room**) con sincronización hacia un microservicio propio (**Spring Boot + H2**) y consulta de próximos feriados de Chile mediante una **API externa** para planificar turnos y afluencia esperada.
 
 ## 2. Integrantes
 * **Sebastián Curi** (`IgorEeyore`)
-* **Luis Carvallo** (`yorgen-abraham-kravchenko`)
+* **Luis Carvallo** (`Yorgen-Abraham-Kravcehnko`)
 
 ## 3. Funcionalidades implementadas
 * **Autenticación y registro (`LoginScreen`, `RegisterScreen`)**
@@ -22,7 +22,7 @@ La Tienda Departamental Rincón Sur cuenta con 4 accesos peatonales y necesita r
   * Tarjeta de **Próximos Feriados (Chile)** consumida vía **Retrofit** desde la API externa **Nager v4**, con estados de carga, error sin red, botón **Reintentar** y actualización manual, totalmente desacoplada del microservicio propio.
 * **Conteo CRUD conectado al microservicio (`ConteoCrudScreen`, `ConteoViewModel`, `RegistroRepository`)**
   * Registro rápido con `FilterChip` (Compró / Solo tránsito, sexo, rango etario), edición y eliminación con modales y resumen de cierre de turno.
-  * Sincronización en tiempo real vía **Retrofit** con el microservicio Spring Boot (`GET`, `POST`, `PUT`, `DELETE`), usando Room como copia local para la interfaz y avisos con reintento ante fallos de conexión sin corromper los datos locales.
+  * Sincronización vía **Retrofit** con el microservicio Spring Boot (`GET`, `POST`, `PUT`, `DELETE`) al abrir el conteo y al guardar los cambios, usando Room como copia local para la interfaz y avisos con reintento ante fallos de conexión, sin perder ni duplicar registros.
 * **Métricas e historial (`TotalesScreen`, `HistorialScreen`)**
   * Desglose por acceso y tarjetas agrupadas por fecha y turno.
   * Buscador normalizado (ignora tildes y `ñ`) por acceso, sexo, rango etario, turno u hora.
@@ -133,10 +133,16 @@ La firma de release está configurada en `app/build.gradle.kts` (`signingConfigs
 
 El APK firmado se genera en `app/build/outputs/apk/release/app-release.apk`.
 
-### Evidencia de APK firmado y llave `.jks`
-* Llave incluida en el repositorio: `app/rinconsur-release.jks` y `keystore.properties`.
-* *(Adjuntar aquí la captura del APK release firmado e instalado tras el cierre de `L7`.)*
+### Verificación de la firma
+```bash
+apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+```
+Resultado esperado: `Verified using v2 scheme (APK Signature Scheme v2): true`. El esquema v1 no se aplica porque el `minSdk` es 24 (Android 7.0), que ya verifica v2.
+
+### Llave `.jks` en el repositorio
+* Incluidas: `app/rinconsur-release.jks` y `keystore.properties`.
+* **Excepción académica:** se suben porque la evaluación pide entregar la configuración técnica completa. La contraseña es exclusiva de este proyecto. En un proyecto real, el `.jks` y sus credenciales irían fuera del repositorio, en un gestor de secretos o en variables de entorno del servidor de compilación.
 
 ## 9. Colaboración (GitHub y Trello)
-* **GitHub:** Trabajo dividido en ramas independientes por funcionalidad (`feat/calidad-entrega`, `feat/feriados-ui`, `feat/tests-s2`, `feat/tests-s3`, `feat/docs-s4`) con commits individuales verificables por integrante.
+* **GitHub:** Trabajo dividido en ramas independientes por funcionalidad (`feat/calidad-entrega`, `feat/feriados-ui`, `feat/tests-s3`, `feat/docs-s4`) integradas mediante pull requests hacia `feat/calidad-entrega`, con commits individuales verificables por integrante. La rama `feat/tests-s2` fue reemplazada por `feat/tests-s3` y no se fusionó.
 * **Trello:** Tablero con una tarjeta por tarea de la hoja de ruta (`L1`–`L7`, `S1`–`S4`, `C1`–`C2`) y responsable asignado.
