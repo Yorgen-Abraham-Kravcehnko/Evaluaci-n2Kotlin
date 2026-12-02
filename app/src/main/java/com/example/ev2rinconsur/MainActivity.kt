@@ -20,6 +20,8 @@ import com.example.ev2rinconsur.ui.viewmodel.AuthViewModel
 import com.example.ev2rinconsur.ui.viewmodel.AuthViewModelFactory
 import com.example.ev2rinconsur.ui.viewmodel.ConteoViewModel
 import com.example.ev2rinconsur.ui.viewmodel.ConteoViewModelFactory
+import com.example.ev2rinconsur.ui.viewmodel.FeriadosViewModel
+import com.example.ev2rinconsur.ui.viewmodel.FeriadosViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,12 +43,16 @@ class MainActivity : ComponentActivity() {
                 val conteoViewModel: ConteoViewModel = viewModel(
                     factory = ConteoViewModelFactory(registroRepository)
                 )
+                val feriadosViewModel: FeriadosViewModel = viewModel(
+                    factory = FeriadosViewModelFactory()
+                )
 
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppNavigation(
                         navController = navController,
                         authViewModel = authViewModel,
                         conteoViewModel = conteoViewModel,
+                        feriadosViewModel = feriadosViewModel,
                         vibrador = vibrador
                     )
                 }
