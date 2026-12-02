@@ -20,3 +20,9 @@ o con Maven instalado: `mvn spring-boot:run`.
 | DELETE | /api/visitantes/{id} | 204, o 404 |
 
 Al primer arranque se cargan 48 visitantes sintéticos (4 días, 12 por día).
+
+## Valores aceptados
+Son los mismos que usa el formulario de la app:
+- turno: `Turno Mañana (08:30 - 15:30)` o `Turno Tarde (15:30 - 21:30)`
+- sexo: `Hombre`, `Mujer` u `Otro`
+- rangoEtario: `Adolescente`, `Joven`, `Adulto` o `Tercera Edad`

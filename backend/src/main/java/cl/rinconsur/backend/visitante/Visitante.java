@@ -14,17 +14,17 @@ public class Visitante {
     @Column(nullable = false, length = 60)
     private String acceso;
 
-    @Column(nullable = false, length = 10)
-    private String turno;          // Mañana | Tarde
+    @Column(nullable = false, length = 40)
+    private String turno;          // "Turno Mañana (08:30 - 15:30)" | "Turno Tarde (15:30 - 21:30)"
 
     @Column(nullable = false)
     private boolean compro;
 
     @Column(nullable = false, length = 20)
-    private String sexo;           // Hombre | Mujer | No determinado
+    private String sexo;           // Hombre | Mujer | Otro
 
     @Column(name = "rango_etario", nullable = false, length = 20)
-    private String rangoEtario;    // Adolescente | Adulto joven | Adulto medio | Adulto mayor
+    private String rangoEtario;    // Adolescente | Joven | Adulto | Tercera Edad
 
     @Column(nullable = false, length = 10)
     private String fecha;          // dd-MM-yyyy, igual que la app

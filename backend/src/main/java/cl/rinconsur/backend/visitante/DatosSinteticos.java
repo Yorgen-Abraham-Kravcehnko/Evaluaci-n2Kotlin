@@ -15,8 +15,8 @@ public class DatosSinteticos implements CommandLineRunner {
             "Acceso 1 (Puerta Norte Mall)", "Acceso 2 (Conexión Hogar)",
             "Acceso 3 (Plaza Central)", "Acceso 4 (Estacionamiento -1)"
     };
-    private static final String[] SEXOS = {"Hombre", "Mujer", "No determinado"};
-    private static final String[] RANGOS = {"Adolescente", "Adulto joven", "Adulto medio", "Adulto mayor"};
+    private static final String[] SEXOS = {"Hombre", "Mujer", "Otro"};
+    private static final String[] RANGOS = {"Adolescente", "Joven", "Adulto", "Tercera Edad"};
 
     private final VisitanteRepository repository;
 
@@ -36,7 +36,7 @@ public class DatosSinteticos implements CommandLineRunner {
                 int minuto = (manana ? 8 * 60 + 40 : 15 * 60 + 40) + i % 6 * 55;
                 repository.save(new Visitante(
                         ACCESOS[rnd.nextInt(ACCESOS.length)],
-                        manana ? "Mañana" : "Tarde",
+                        manana ? "Turno Mañana (08:30 - 15:30)" : "Turno Tarde (15:30 - 21:30)",
                         rnd.nextDouble() < 0.35,
                         SEXOS[rnd.nextDouble() < 0.08 ? 2 : rnd.nextInt(2)],
                         RANGOS[rnd.nextInt(RANGOS.length)],

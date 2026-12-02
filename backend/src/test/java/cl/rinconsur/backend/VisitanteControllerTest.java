@@ -18,8 +18,8 @@ class VisitanteControllerTest {
     @Autowired MockMvc mvc;
 
     private static final String VALIDO = """
-            {"acceso":"Acceso 1 (Puerta Norte Mall)","turno":"Mañana","compro":true,
-             "sexo":"Mujer","rangoEtario":"Adulto joven","fecha":"01-12-2026","hora":"10:15"}""";
+            {"acceso":"Acceso 1 (Puerta Norte Mall)","turno":"Turno Mañana (08:30 - 15:30)","compro":true,
+             "sexo":"Mujer","rangoEtario":"Joven","fecha":"01-12-2026","hora":"10:15"}""";
 
     @Test
     void crearDevuelve201ConId() throws Exception {
@@ -32,7 +32,7 @@ class VisitanteControllerTest {
     @Test
     void sexoInvalidoDevuelve400() throws Exception {
         mvc.perform(post("/api/visitantes").contentType(MediaType.APPLICATION_JSON)
-                        .content(VALIDO.replace("Mujer", "Otro")))
+                        .content(VALIDO.replace("Mujer", "Desconocido")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos.sexo").exists());
     }
