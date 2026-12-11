@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import android.graphics.Bitmap
 import com.example.ev2rinconsur.util.FotoPerfilStorage
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -55,7 +56,10 @@ data class RegisterUiState(
 
 class AuthViewModel(
     private val repository: UserRepository,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val cargarFoto: (String?) -> Bitmap? = FotoPerfilStorage::cargar,
+    private val guardarFoto: (File, Long, Bitmap) -> String = FotoPerfilStorage::guardar,
+    private val io: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _login = MutableStateFlow(LoginUiState())
@@ -78,12 +82,22 @@ class AuthViewModel(
     private val _session = MutableStateFlow(SessionStatus.CHECKING)
     val session: StateFlow<SessionStatus> = _session
 
+    private val _fotoPerfil = MutableStateFlow<Bitmap?>(null)
+    val fotoPerfil: StateFlow<Bitmap?> = _fotoPerfil
+
+    private fun refrescarFoto(path: String?) {
+        viewModelScope.launch {
+            _fotoPerfil.value = withContext(io) { cargarFoto(path) }
+        }
+    }
+
     init {
         viewModelScope.launch {
             val id = sessionManager.obtenerUserId()
             val user = id?.let { repository.getById(it) }
             if (user != null) {
                 _currentUser.value = user
+                refrescarFoto(user.fotoPath)
                 _session.value = SessionStatus.LOGGED_IN
             } else {
                 if (id != null) sessionManager.cerrarSesion()
@@ -95,6 +109,7 @@ class AuthViewModel(
     fun logout(onDone: () -> Unit) {
         viewModelScope.launch {
             sessionManager.cerrarSesion()
+            _fotoPerfil.value = null
             _session.value = SessionStatus.LOGGED_OUT
             _login.update { LoginUiState() }
             onDone()
@@ -129,6 +144,7 @@ class AuthViewModel(
             val user = result.getOrNull()
             if (user != null) {
                 _currentUser.value = user
+                refrescarFoto(user.fotoPath)
                 sessionManager.guardarSesion(user.id)
                 _session.value = SessionStatus.LOGGED_IN
             }
@@ -239,11 +255,12 @@ class AuthViewModel(
     fun guardarFotoPerfil(directorio: File, bitmap: Bitmap) {
         val user = _currentUser.value
         viewModelScope.launch {
-            val path = withContext(Dispatchers.IO) {
-                FotoPerfilStorage.guardar(directorio, user.id, bitmap)
+            val path = withContext(io) {
+                guardarFoto(directorio, user.id, bitmap)
             }
             repository.actualizarFoto(user.id, path)
             _currentUser.value = user.copy(fotoPath = path)
+            _fotoPerfil.value = bitmap
         }
     }
 }
