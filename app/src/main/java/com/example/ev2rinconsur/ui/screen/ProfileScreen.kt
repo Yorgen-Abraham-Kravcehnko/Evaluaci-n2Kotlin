@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import com.example.ev2rinconsur.util.FotoPerfilStorage
 
 @Composable
 fun ProfileScreen(
@@ -72,9 +71,8 @@ fun ProfileScreen(
     ) { bitmap ->
         if (bitmap != null) authViewModel.guardarFotoPerfil(context.filesDir, bitmap)
     }
-    val foto = remember(user.fotoPath) {
-        FotoPerfilStorage.cargar(user.fotoPath)?.asImageBitmap()
-    }
+    val fotoPerfil by authViewModel.fotoPerfil.collectAsStateWithLifecycle()
+    val foto = remember(fotoPerfil) { fotoPerfil?.asImageBitmap() }
     val abrirCamara: () -> Unit = {
         try {
             tomarFoto.launch(null)
